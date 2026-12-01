@@ -70,6 +70,18 @@ RSpec.describe Claims::UserMailer, type: :mailer do
         expect(invite_email.subject).to eq("[STAGING] Invitation to join Claim funding for mentor training")
       end
     end
+
+    context "when there is no current claim window" do
+      before do
+        allow(Claims::ClaimWindow).to receive_messages(current: nil, previous: nil)
+      end
+
+      it "uses the academic year for the current date" do
+        expect(invite_email.body).to have_text(
+          "during academic year #{AcademicYear.current.name}",
+        )
+      end
+    end
   end
 
   describe "#user_membership_destroyed_notification" do

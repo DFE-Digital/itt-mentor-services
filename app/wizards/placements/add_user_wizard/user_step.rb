@@ -24,4 +24,8 @@ class Placements::AddUserWizard::UserStep < BaseStep
   def membership
     @membership ||= user.user_memberships.new(organisation:)
   end
+
+  def email=(value)
+    super(value.to_s.strip.downcase)
+  end
 end
