@@ -21,7 +21,17 @@ RSpec.describe Placements::AddUserWizard::UserStep, type: :model do
     it { is_expected.to validate_presence_of(:email) }
     it { is_expected.to allow_value("name@education.gov.uk").for(:email) }
     it { is_expected.to allow_value("name@example.com").for(:email) }
+    it { is_expected.to allow_value("username@school-name-here.staffs.sch.uk").for(:email) }
     it { is_expected.not_to allow_value("some_text").for(:email) }
+
+    it "normalizes whitespace and letter case before validation" do
+      step.first_name = "John"
+      step.last_name = "Doe"
+      step.email = "  Username@School-Name-Here.staffs.sch.uk  "
+
+      expect(step).to be_valid
+      expect(step.email).to eq("username@school-name-here.staffs.sch.uk")
+    end
 
     describe "#new_membership" do
       let(:first_name) { "John" }
