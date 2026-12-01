@@ -455,7 +455,7 @@ RSpec.describe "Primary school user edits a placement", :js, service: :placement
   end
 
   def then_i_cannot_remove_the_provider
-    expect(page).not_to have_link("Remove", exact: true)
+    expect(page).to have_no_link("Remove", exact: true)
     expect(@placement.reload.provider_id).to eq(@aes_sedai_provider.id)
   end
 
