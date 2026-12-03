@@ -67,7 +67,7 @@ runs:
         sudo apt-get install libgit2-dev
 
     - name: Set up Ruby 3.4.13
-      uses: ruby/setup-ruby@v1
+      uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4   # v1.346
       with:
         bundler-cache: true
       env:

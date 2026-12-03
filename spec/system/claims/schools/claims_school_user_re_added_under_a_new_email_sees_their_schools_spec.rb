@@ -78,7 +78,7 @@ RSpec.describe "Claims school user re-added under a new email sees their schools
   end
 
   def then_i_see_my_new_email
-    expect(page).to have_content("anne.wilson@new-school.example.com")
-    expect(page).to have_no_content("anne.wilson@old-school.example.com")
+    expect(page).to have_text("anne.wilson@new-school.example.com")
+    expect(page).to have_no_text("anne.wilson@old-school.example.com")
   end
 end
