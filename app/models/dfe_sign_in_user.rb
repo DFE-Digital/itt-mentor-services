@@ -59,10 +59,7 @@ class DfESignInUser
 
   def user
     @user ||= User.where(type: user_klasses.map(&:to_s))
-      .and(
-        User.where(dfe_sign_in_uid:).where.not(dfe_sign_in_uid: nil)
-          .or(User.where(email:)),
-      )
+      .and(uid_match.or(unclaimed_invitation_match))
       .order(Arel.sql(user_type_priority_sql), Arel.sql(uid_match_priority_sql), :created_at)
       .first
   end
@@ -83,6 +80,20 @@ class DfESignInUser
   end
 
   private
+
+  # Established users are matched by DfE Sign In uid only.
+  def uid_match
+    return User.none if dfe_sign_in_uid.blank?
+
+    User.where(dfe_sign_in_uid:)
+  end
+
+  # Email matching is restricted to unclaimed (pre-seeded invitation) records.
+  def unclaimed_invitation_match
+    return User.none if email.blank?
+
+    User.where(dfe_sign_in_uid: nil, email:)
+  end
 
   def claims_user_of(klass)
     return unless service == :claims
