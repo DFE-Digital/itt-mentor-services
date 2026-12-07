@@ -205,6 +205,20 @@ describe DfESignInUser do
   end
 
   describe "#user" do
+    it "does not match an established user by email when the uid differs" do
+      claims_user = create(:claims_user, dfe_sign_in_uid: "original-uid")
+
+      sign_in_user = described_class.new(
+        email: claims_user.email,
+        dfe_sign_in_uid: "other-uid",
+        first_name: "A",
+        last_name: "B",
+        service: :claims,
+      )
+
+      expect(sign_in_user.user).to be_nil
+    end
+
     describe "claims service" do
       it "returns the current Claims::User" do
         claims_user = create(:claims_user)
@@ -215,7 +229,7 @@ describe DfESignInUser do
             "last_name" => claims_user.last_name,
             "email" => claims_user.email,
             "last_active_at" => 1.hour.ago,
-            "dfe_sign_in_uid" => "123",
+            "dfe_sign_in_uid" => claims_user.dfe_sign_in_uid,
             "id_token" => "123",
             "provider" => nil,
           },
@@ -236,7 +250,7 @@ describe DfESignInUser do
             "last_name" => support_user.last_name,
             "email" => support_user.email,
             "last_active_at" => 1.hour.ago,
-            "dfe_sign_in_uid" => "123",
+            "dfe_sign_in_uid" => support_user.dfe_sign_in_uid,
             "id_token" => "123",
             "provider" => nil,
           },
@@ -271,7 +285,7 @@ describe DfESignInUser do
         end
 
         it "returns the current Claims::User by email" do
-          claims_user = create(:claims_user)
+          claims_user = create(:claims_user, dfe_sign_in_uid: nil)
 
           session = {
             "dfe_sign_in_user" => {
@@ -324,7 +338,7 @@ describe DfESignInUser do
             "last_name" => placements_user.last_name,
             "email" => placements_user.email,
             "last_active_at" => 1.hour.ago,
-            "dfe_sign_in_uid" => "123",
+            "dfe_sign_in_uid" => placements_user.dfe_sign_in_uid,
             "id_token" => "123",
             "provider" => nil,
           },
@@ -345,7 +359,7 @@ describe DfESignInUser do
             "last_name" => support_user.last_name,
             "email" => support_user.email,
             "last_active_at" => 1.hour.ago,
-            "dfe_sign_in_uid" => "123",
+            "dfe_sign_in_uid" => support_user.dfe_sign_in_uid,
             "id_token" => "123",
             "provider" => nil,
           },
@@ -380,7 +394,7 @@ describe DfESignInUser do
         end
 
         it "returns the current Placements::User by email" do
-          placements_user = create(:placements_user)
+          placements_user = create(:placements_user, dfe_sign_in_uid: nil)
 
           session = {
             "dfe_sign_in_user" => {
