@@ -51,7 +51,7 @@ module DfESignInUserHelper
     OmniAuth.config.mock_auth[:dfe] = OmniAuth::AuthHash.new(
       fake_dfe_sign_in_auth_hash(
         email: user.email,
-        dfe_sign_in_uid: user.dfe_sign_in_uid,
+        dfe_sign_in_uid: user.dfe_sign_in_uid || SecureRandom.uuid,
         first_name: user.first_name,
         last_name: user.last_name,
       ),

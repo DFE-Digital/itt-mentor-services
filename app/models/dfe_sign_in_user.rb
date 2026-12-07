@@ -2,6 +2,9 @@ class DfESignInUser
   # Sessions timeout after this period of inactivity
   SESSION_TIMEOUT = 2.hours
 
+  # Providers whose email addresses are trusted enough to claim an invitation
+  TRUSTED_PROVIDERS = %w[dfe developer].freeze
+
   attr_reader :email, :dfe_sign_in_uid, :id_token, :provider, :service, :first_name, :last_name
 
   def initialize(email:, dfe_sign_in_uid:, first_name:, last_name:, service:, id_token: nil, provider: nil)
@@ -58,9 +61,10 @@ class DfESignInUser
   end
 
   def user
-    @user ||= User.where(type: user_klasses.map(&:to_s))
-      .and(uid_match.or(unclaimed_invitation_match))
-      .order(Arel.sql(user_type_priority_sql), Arel.sql(uid_match_priority_sql), :created_at)
+    return if dfe_sign_in_uid.blank?
+
+    @user ||= User.where(type: user_klasses.map(&:to_s), dfe_sign_in_uid:)
+      .order(Arel.sql(user_type_priority_sql), :created_at)
       .first
   end
 
@@ -75,35 +79,31 @@ class DfESignInUser
     claims_user_of(Claims::ProviderUser)
   end
 
+  # The only place an email address is used to find a record: attaches the
+  # uid to unclaimed (pre-seeded invitation) records, one per user type. Called
+  # once at sign in; every other lookup is by uid.
+  def claim_invitations!
+    return unless invitation_claimable?
+
+    user_klasses.each do |klass|
+      next if klass.exists?(dfe_sign_in_uid:)
+
+      klass.where(dfe_sign_in_uid: nil, email:).order(:created_at).first&.update!(dfe_sign_in_uid:)
+    end
+    @user = nil
+  end
+
   def self.end_session!(session)
     session.clear
   end
 
   private
 
-  # Established users are matched by DfE Sign In uid only.
-  def uid_match
-    return User.none if dfe_sign_in_uid.blank?
-
-    User.where(dfe_sign_in_uid:)
-  end
-
-  # Email matching is restricted to unclaimed (pre-seeded invitation) records.
-  def unclaimed_invitation_match
-    return User.none if email.blank?
-
-    User.where(dfe_sign_in_uid: nil, email:)
-  end
-
   def claims_user_of(klass)
     return unless service == :claims
+    return if dfe_sign_in_uid.blank?
 
-    # Match on the DfE Sign In uid where the record has one (it is set on first
-    # sign in), and only fall back to email for records without a uid.
-    by_email = klass.where(dfe_sign_in_uid: nil, email:)
-    candidates = dfe_sign_in_uid.present? ? klass.where(dfe_sign_in_uid:).or(by_email) : by_email
-
-    candidates.order(Arel.sql("dfe_sign_in_uid IS NULL"), :created_at).first
+    klass.where(dfe_sign_in_uid:).order(:created_at).first
   end
 
   def support_user_klass
@@ -130,8 +130,8 @@ class DfESignInUser
     "CASE type #{parts.join(" ")} ELSE 999 END"
   end
 
-  def uid_match_priority_sql
-    User.sanitize_sql_array(["CASE WHEN dfe_sign_in_uid = ? THEN 0 ELSE 1 END", dfe_sign_in_uid.to_s])
+  def invitation_claimable?
+    dfe_sign_in_uid.present? && email.present? && TRUSTED_PROVIDERS.include?(provider)
   end
 
   def signed_in_from_dfe?
