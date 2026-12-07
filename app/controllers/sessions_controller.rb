@@ -6,6 +6,7 @@ class SessionsController < ApplicationController
 
   def callback
     DfESignInUser.begin_session!(session, request.env["omniauth.auth"])
+    sign_in_user&.claim_invitations!
 
     if current_user
       [current_user, sign_in_user.school_user, sign_in_user.provider_user].compact.uniq.each do |user|

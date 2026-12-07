@@ -150,11 +150,11 @@ describe DfESignInUser do
       expect(sign_in_user_for(claims_user).provider_user).to eq provider_user
     end
 
-    it "falls back to email when the record has no uid yet" do
+    it "does not match an unclaimed record by email" do
       claims_user = create(:claims_user)
-      provider_user = create(:claims_provider_user, email: claims_user.email, dfe_sign_in_uid: nil)
+      create(:claims_provider_user, email: claims_user.email, dfe_sign_in_uid: nil)
 
-      expect(sign_in_user_for(claims_user).provider_user).to eq provider_user
+      expect(sign_in_user_for(claims_user).provider_user).to be_nil
     end
 
     it "does not match on email when the record has a different uid" do
@@ -170,16 +170,6 @@ describe DfESignInUser do
       uid_match = create(:claims_provider_user, email: "other@example.com", dfe_sign_in_uid: claims_user.dfe_sign_in_uid)
 
       expect(sign_in_user_for(claims_user).provider_user).to eq uid_match
-    end
-
-    it "only matches records with no uid by email when the sign in has no uid" do
-      claims_user = create(:claims_user)
-      create(:claims_provider_user, email: claims_user.email, dfe_sign_in_uid: "some-uid")
-      no_uid = create(:claims_provider_user, email: "no.uid@example.com", dfe_sign_in_uid: nil)
-
-      sign_in = described_class.new(email: "no.uid@example.com", dfe_sign_in_uid: nil, first_name: "A", last_name: "B", service: :claims)
-      expect(sign_in.provider_user).to eq no_uid
-      expect(described_class.new(email: claims_user.email, dfe_sign_in_uid: nil, first_name: "A", last_name: "B", service: :claims).provider_user).to be_nil
     end
 
     it "ignores a discarded Claims::ProviderUser" do
@@ -284,25 +274,16 @@ describe DfESignInUser do
           expect(dfe_sign_in_user.user).to be_a Claims::User
         end
 
-        it "returns the current Claims::User by email" do
-          claims_user = create(:claims_user, dfe_sign_in_uid: nil)
+        it "attaches the uid to an unclaimed Claims::User only when claiming the invitation" do
+          user = create(:claims_user, dfe_sign_in_uid: nil)
+          sign_in_user = described_class.new(email: user.email, dfe_sign_in_uid: "new-uid", first_name: "A", last_name: "B", service: :claims, provider: "dfe")
 
-          session = {
-            "dfe_sign_in_user" => {
-              "first_name" => claims_user.first_name,
-              "last_name" => claims_user.last_name,
-              "email" => claims_user.email,
-              "last_active_at" => 1.hour.ago,
-              "dfe_sign_in_uid" => "123",
-              "id_token" => "123",
-              "provider" => nil,
-            },
-          }
+          expect(sign_in_user.user).to be_nil
 
-          dfe_sign_in_user = described_class.load_from_session(session, service: :claims)
+          sign_in_user.claim_invitations!
 
-          expect(dfe_sign_in_user.user).to eq claims_user
-          expect(dfe_sign_in_user.user).to be_a Claims::User
+          expect(sign_in_user.user).to eq user
+          expect(user.reload.dfe_sign_in_uid).to eq "new-uid"
         end
 
         it "returns a Claims::SupportUser for support users" do
@@ -393,25 +374,16 @@ describe DfESignInUser do
           expect(dfe_sign_in_user.user).to be_a Placements::User
         end
 
-        it "returns the current Placements::User by email" do
-          placements_user = create(:placements_user, dfe_sign_in_uid: nil)
+        it "attaches the uid to an unclaimed Placements::User only when claiming the invitation" do
+          user = create(:placements_user, dfe_sign_in_uid: nil)
+          sign_in_user = described_class.new(email: user.email, dfe_sign_in_uid: "new-uid", first_name: "A", last_name: "B", service: :placements, provider: "dfe")
 
-          session = {
-            "dfe_sign_in_user" => {
-              "first_name" => placements_user.first_name,
-              "last_name" => placements_user.last_name,
-              "email" => placements_user.email,
-              "last_active_at" => 1.hour.ago,
-              "dfe_sign_in_uid" => "123",
-              "id_token" => "123",
-              "provider" => "dfe",
-            },
-          }
+          expect(sign_in_user.user).to be_nil
 
-          dfe_sign_in_user = described_class.load_from_session(session, service: :placements)
+          sign_in_user.claim_invitations!
 
-          expect(dfe_sign_in_user.user).to eq placements_user
-          expect(dfe_sign_in_user.user).to be_a Placements::User
+          expect(sign_in_user.user).to eq user
+          expect(user.reload.dfe_sign_in_uid).to eq "new-uid"
         end
 
         it "returns a Placements::SupportUser for support users" do
@@ -471,12 +443,63 @@ describe DfESignInUser do
 
       it "still returns a support user ahead of a uid match of another type" do
         create(:claims_user, email: "anne.old@example.com", dfe_sign_in_uid: "anne-uid")
-        support_user = create(:claims_support_user, email: "anne.wilson@education.gov.uk", dfe_sign_in_uid: nil)
+        support_user = create(:claims_support_user, email: "anne.wilson@education.gov.uk", dfe_sign_in_uid: "anne-uid")
 
         sign_in_user = sign_in_user_with(email: "anne.wilson@education.gov.uk", dfe_sign_in_uid: "anne-uid", service: :claims)
 
         expect(sign_in_user.user).to eq support_user
       end
+    end
+  end
+
+  describe "#claim_invitations!" do
+    def sign_in_user_with(provider:, email: "invitee@example.com", uid: "new-uid", service: :claims)
+      described_class.new(email:, dfe_sign_in_uid: uid, first_name: "A", last_name: "B", service:, provider:)
+    end
+
+    it "does not claim a record already claimed by another uid" do
+      user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: "original-uid")
+
+      sign_in_user_with(provider: "dfe").claim_invitations!
+
+      expect(user.reload.dfe_sign_in_uid).to eq "original-uid"
+    end
+
+    it "does not claim an invitation from an untrusted provider" do
+      user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+
+      sign_in_user_with(provider: "other").claim_invitations!
+
+      expect(user.reload.dfe_sign_in_uid).to be_nil
+    end
+
+    it "does not claim an invitation without a uid" do
+      user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+
+      sign_in_user_with(provider: "dfe", uid: nil).claim_invitations!
+
+      expect(user.reload.dfe_sign_in_uid).to be_nil
+    end
+
+    it "claims one invitation per user type" do
+      school_user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+      provider_user = create(:claims_provider_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+      sign_in_user = sign_in_user_with(provider: "dfe")
+
+      sign_in_user.claim_invitations!
+
+      expect(sign_in_user.school_user).to eq school_user
+      expect(sign_in_user.provider_user).to eq provider_user
+    end
+
+    it "leaves unclaimed duplicates when the user already has a record of that type" do
+      claimed = create(:claims_user, email: "old@example.com", dfe_sign_in_uid: "new-uid")
+      duplicate = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+
+      sign_in_user_with(provider: "dfe").claim_invitations!
+
+      expect(duplicate.reload.dfe_sign_in_uid).to be_nil
+      expect(claimed.reload.dfe_sign_in_uid).to eq "new-uid"
     end
   end
 
