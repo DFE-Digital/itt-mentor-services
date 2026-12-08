@@ -88,7 +88,10 @@ class DfESignInUser
     user_klasses.each do |klass|
       next if klass.exists?(dfe_sign_in_uid:)
 
-      klass.where(dfe_sign_in_uid: nil, email:).order(:created_at).first&.update!(dfe_sign_in_uid:)
+      klass.where(dfe_sign_in_uid: nil, email:, last_signed_in_at: nil)
+        .order(:created_at)
+        .first
+        &.update!(dfe_sign_in_uid:)
     end
     @user = nil
   end
