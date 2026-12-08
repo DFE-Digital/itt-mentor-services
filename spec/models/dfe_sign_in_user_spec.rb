@@ -481,6 +481,14 @@ describe DfESignInUser do
       expect(user.reload.dfe_sign_in_uid).to be_nil
     end
 
+    it "does not claim an account that has previously been signed into" do
+      user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil, last_signed_in_at: 1.day.ago)
+
+      sign_in_user_with(provider: "dfe").claim_invitations!
+
+      expect(user.reload.dfe_sign_in_uid).to be_nil
+    end
+
     it "claims one invitation per user type" do
       school_user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
       provider_user = create(:claims_provider_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
