@@ -2,6 +2,26 @@
 
 [Claims documentation](README.md)
 
+## People and routes
+
+A claim moves between three types of user and two external organisations.
+
+| Participant | Model | Main responsibilities |
+| --- | --- | --- |
+| School user | `Claims::User` | Create, edit and submit claims. Fix an invalid provider and respond to provider rejection. |
+| Provider user | `Claims::ProviderUser` | Approve or reject claims during sampling. Only sees provider-visible claim statuses. |
+| Support user | `Claims::SupportUser` | Create claims for schools. Send payments. Upload payer, sampling and ESFA responses. Request and approve clawbacks. |
+| Payer | External organisation | Receive the payment CSV and return a response CSV. |
+| ESFA | External organisation | Receive the clawback CSV and return a response CSV. |
+
+School routes use `/schools/:school_id/claims`. Provider routes use `/providers/:provider_id/claims`. Support routes use `/support`. The complete route map is in [claims routes](../../config/routes/claims.rb).
+
+Pundit policies control each role:
+
+- [School claim policy](../../app/policies/claims/claim_policy.rb)
+- [Support claim policy](../../app/policies/claims/support/claim_policy.rb)
+- [Provider claim policies](../../app/policies/claims/providers/)
+
 ## Eligibility and training rules
 
 School creation requires a current claim window and school eligibility under [ClaimPolicy](../../app/policies/claims/claim_policy.rb). School journeys also check acceptance of grant conditions. Support journeys have their own [policy](../../app/policies/claims/support/claim_policy.rb); they are not simply the school journey with unrestricted permissions.
@@ -48,6 +68,30 @@ Payment-information follow-up is a separate support flow:
 Manual payment confirmation is a different implementation path from the paid CSV response service. Do not assume it applies the same payment-detail or notification updates.
 
 Other persisted states include `internal_draft`, `payment_information_sent`, `payment_not_approved`, `sampling_not_approved`, `invalid_provider` and `clawback_rejected`. See the [complete enum](../../app/models/claims/claim.rb) and [support routes](../../config/routes/claims.rb). Their existence does not imply a linear path through them. Exceptional support submissions can create submitted or already-paid historical claims through [SubmitOnBehalfOfSchool](../../app/services/claims/claim/submit_on_behalf_of_school.rb). That service requires payment details for paid claims and suppresses the normal paid notification by marking it sent.
+
+### Status reference
+
+The `Claims::Claim` status enum is the single source of truth for the claim's position in the flow. The model groups statuses into draft, active, payment, sampling, clawback and incident constants.
+
+| Status | Meaning |
+| --- | --- |
+| `internal_draft` | An internal draft that is removed after it has not been updated for one day. |
+| `draft` | A draft created by a support user for a school. |
+| `submitted` | A claim submitted by a school and waiting for payment action. |
+| `payment_in_progress` | The claim is included in a payment batch sent to the payer. |
+| `payment_information_requested` | The payer reported that more information is needed. |
+| `payment_information_sent` | A support user recorded that the requested information was sent. |
+| `paid` | The claim passed the payment outcome or was confirmed manually. |
+| `payment_not_approved` | The payer rejected the claim. |
+| `sampling_in_progress` | The claim is included in a sampling selection. |
+| `sampling_provider_not_approved` | The provider rejected the claim during sampling. |
+| `sampling_not_approved` | A legacy or exceptional sampling status. No current code was found that sets it. |
+| `clawback_requires_approval` | A support user escalated the claim for clawback approval. |
+| `clawback_requested` | Clawback approval was recorded and the claim is waiting for an ESFA batch. |
+| `clawback_in_progress` | The claim is included in a clawback batch sent to the ESFA. |
+| `clawback_complete` | The ESFA response confirmed completion. |
+| `clawback_rejected` | A legacy or exceptional clawback status. No current code was found that sets it. |
+| `invalid_provider` | The claim's provider is no longer valid. No current code was found that sets it. |
 
 ## Submission sequence
 
@@ -112,6 +156,23 @@ The upload steps require MIME type `text/csv`, parse with the configured CSV enc
 
 The payer-response job handles `paid` and `unpaid`; a `submitted` response leaves the claim in progress. Both collection and individual jobs restrict payment updates to payment-in-progress claims. See [job tests](../../spec/jobs/claims/payment/update_claim_with_payer_response_job_spec.rb).
 
+## Claim activities and support views
+
+Support actions are recorded in `Claims::ClaimActivity`. The record can link to a claim, payment, payment response, sampling or clawback. The activity page is in [the claim activities controller](../../app/controllers/claims/support/claims/claim_activities_controller.rb).
+
+The support console provides these main views:
+
+| Page | Route | Purpose |
+| --- | --- | --- |
+| All claims | `/support/claims` | List claims and download a claims CSV. |
+| Payments | `/support/claims/payments` | Send payment batches and upload payer responses. |
+| Sampling | `/support/claims/sampling/claims` | Review provider-approved and provider-rejected claims. |
+| Clawbacks | `/support/claims/clawbacks/claims` | Review and send clawbacks. |
+| Claim activities | `/support/claims/activity` | Inspect recorded support and payment actions. |
+| Claim windows | `/support/claim_windows` | Create and edit claim windows. |
+
+Outside production, support users can reset data for testing. The [database controller](../../app/controllers/claims/support/databases_controller.rb) exposes reset and revert actions. These routes are hidden in production.
+
 ## Amendments, failure and reprocessing
 
 Provider rejection records mentor-level assurance details and an amendment notification time. The [claim](../../app/models/claims/claim.rb) computes a 30-day amendment deadline and moves weekend deadlines to the next weekday. Support escalation checks that the deadline has passed. [Changing provider](../../app/services/claims/claim/change_provider.rb) recalculates claimable hours, can remove zero-hour training rows, resets assurance data and reissues sampling for audit states.
@@ -120,6 +181,22 @@ Before retrying a file or job, compare the activity record, attached file, curre
 
 Register supplies eligibility data by manual request. Policy sets claim windows and the other financial-process dates. The multi-year calendar was still being agreed at the October 2026 handover.
 
-> **Needs to be found.** Publish agreed dates and confirm file delivery ownership, response date format, duplicate-row handling expectations and reconciliation controls. Retry or financial correction procedures need authorised non-production rehearsal.
+### ⚠ Gaps and open questions
+
+> **Needs to be found.** Confirm how claims move to `invalid_provider`. The status and school repair journey exist, but no current code was found that creates it.
+
+> **Needs to be found.** Confirm whether `internal_draft` is still used and who or what creates it.
+
+> **Needs to be found.** Confirm whether `sampling_not_approved` and `clawback_rejected` are legacy, planned or exceptional statuses.
+
+> **Needs to be found.** Confirm the current school process for rejected claims and how amendment evidence is sent.
+
+> **Needs to be found.** Confirm whether manual support approval is the intended way to close a provider-rejected claim after valid evidence is received.
+
+> **Needs to be found.** Publish agreed claim-window and financial-process dates. Confirm file ownership, response date formats, duplicate-row handling and reconciliation controls.
+
+> **Needs to be found.** Document retry and financial correction procedures. Rehearse them in an authorised non-production environment.
+
+> **Needs to be found.** Link approved grant conditions and funding guidance for hour limits and regional funding rates.
 
 For diagnostics use [operations](operations.md) and [troubleshooting](troubleshooting.md).
