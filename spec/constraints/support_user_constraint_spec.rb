@@ -14,7 +14,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:claims)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: claims_support_user.dfe_sign_in_uid,
               email: claims_support_user.email,
               first_name: claims_support_user.first_name,
               last_name: claims_support_user.last_name,
@@ -30,7 +30,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:claims)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: placements_support_user.dfe_sign_in_uid,
               email: placements_support_user.email,
               first_name: placements_support_user.first_name,
               last_name: placements_support_user.last_name,
@@ -46,7 +46,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:claims)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: claims_user.dfe_sign_in_uid,
               email: claims_user.email,
               first_name: claims_user.first_name,
               last_name: claims_user.last_name,
@@ -62,7 +62,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:claims)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: placements_user.dfe_sign_in_uid,
               email: placements_user.email,
               first_name: placements_user.first_name,
               last_name: placements_user.last_name,
@@ -80,7 +80,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:placements)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: placements_support_user.dfe_sign_in_uid,
               email: placements_support_user.email,
               first_name: placements_support_user.first_name,
               last_name: placements_support_user.last_name,
@@ -96,7 +96,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:placements)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: claims_support_user.dfe_sign_in_uid,
               email: claims_support_user.email,
               first_name: claims_support_user.first_name,
               last_name: claims_support_user.last_name,
@@ -112,7 +112,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:placements)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: placements_user.dfe_sign_in_uid,
               email: placements_user.email,
               first_name: placements_user.first_name,
               last_name: placements_user.last_name,
@@ -128,7 +128,7 @@ RSpec.describe SupportUserConstraint do
           allow(HostingEnvironment).to receive(:current_service).and_return(:placements)
           allow(DfESignInUser).to receive(:load_from_session).and_return(
             DfESignInUser.new(
-              dfe_sign_in_uid: 123,
+              dfe_sign_in_uid: claims_user.dfe_sign_in_uid,
               email: claims_user.email,
               first_name: claims_user.first_name,
               last_name: claims_user.last_name,
