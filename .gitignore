@@ -48,3 +48,7 @@ terraform.tfstate*
 
 # Brewfile.lock.json is machine-specific
 Brewfile.lock.json
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
