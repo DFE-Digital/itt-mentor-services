@@ -20,6 +20,16 @@ RSpec.describe "Personas", type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it "submits a stable uid for each persona" do
+      mary = create(:claims_user, :mary, dfe_sign_in_uid: nil)
+      create(:claims_user, :anne, dfe_sign_in_uid: "linked-uid")
+
+      get "/personas"
+
+      expect(response.body).to include(%(value="persona-#{mary.email}"))
+      expect(response.body).to include('value="linked-uid"')
+    end
+
     context "when claims service", service: :claims do
       it "shows a persona with both a school and a provider record only once" do
         create(:claims_user, :mary)

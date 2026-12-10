@@ -195,6 +195,21 @@ describe DfESignInUser do
   end
 
   describe "#user" do
+    it "returns nil without a uid, even if a record has the same email" do
+      claims_user = create(:claims_user, dfe_sign_in_uid: nil)
+
+      sign_in_user = described_class.new(
+        email: claims_user.email,
+        dfe_sign_in_uid: nil,
+        first_name: "A",
+        last_name: "B",
+        service: :claims,
+      )
+
+      expect(sign_in_user.user).to be_nil
+      expect(sign_in_user.school_user).to be_nil
+    end
+
     it "does not match an established user by email when the uid differs" do
       claims_user = create(:claims_user, dfe_sign_in_uid: "original-uid")
 
@@ -498,6 +513,20 @@ describe DfESignInUser do
 
       expect(sign_in_user.school_user).to eq school_user
       expect(sign_in_user.provider_user).to eq provider_user
+    end
+
+    it "does not overwrite a uid claimed by a concurrent callback" do
+      user = create(:claims_user, email: "invitee@example.com", dfe_sign_in_uid: nil)
+      first = sign_in_user_with(provider: "dfe", uid: "first-uid")
+      second = sign_in_user_with(provider: "dfe", uid: "second-uid")
+      allow(second).to receive(:user_klasses).and_wrap_original do |original|
+        first.claim_invitations!
+        original.call
+      end
+
+      second.claim_invitations!
+
+      expect(user.reload.dfe_sign_in_uid).to eq "first-uid"
     end
 
     it "leaves unclaimed duplicates when the user already has a record of that type" do
