@@ -7,6 +7,11 @@ class PersonaSignInComponent < ApplicationComponent
     @persona = persona
   end
 
+  # Reuse the linked uid so later sign ins resolve to the same record
+  def persona_uid
+    persona.dfe_sign_in_uid.presence || "persona-#{persona.email}"
+  end
+
   def type_tag_colour
     case persona.first_name
     when "Anne"
