@@ -153,3 +153,7 @@ To run the seed data to generate the following:
 ```bash
   bin/bundle exec rails db:seed
 ```
+
+## Accessibility testing
+
+This section is included to support accessibility testing.
