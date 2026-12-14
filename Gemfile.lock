@@ -310,8 +310,6 @@ GEM
       multi_xml (>= 0.5.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    imagen (0.2.0)
-      parser (>= 2.5, != 2.5.1.1)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -686,15 +684,15 @@ GEM
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uber (0.1.0)
-    undercover (0.8.5)
+    undercover (0.9.0)
       base64
       benchmark
-      bigdecimal
-      imagen (>= 0.2.0)
+      erubi (>= 1.13)
+      prism (>= 1.8, < 3)
       rainbow (>= 2.1, < 4.0)
       rugged (>= 0.27, < 1.10)
-      simplecov
-      simplecov_json_formatter
+      simplecov (>= 1.0)
+      simplecov_json_formatter (~> 0.1)
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
@@ -816,7 +814,7 @@ DEPENDENCIES
   syntax_tree-rbs
   timecop
   tzinfo-data
-  undercover (~> 0.8.5)
+  undercover (~> 0.9.0)
   view_component
   web-console
   webmock
