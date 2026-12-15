@@ -2,13 +2,14 @@
 #
 # Table name: claim_windows
 #
-#  id               :uuid             not null, primary key
-#  discarded_at     :date
-#  ends_on          :date             not null
-#  starts_on        :date             not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  academic_year_id :uuid             not null
+#  id                  :uuid             not null, primary key
+#  audit_response_days :integer          default(30), not null
+#  discarded_at        :date
+#  ends_on             :date             not null
+#  starts_on           :date             not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  academic_year_id    :uuid             not null
 #
 # Indexes
 #
@@ -28,6 +29,8 @@ class Claims::ClaimWindow < ApplicationRecord
 
   validates :starts_on, presence: true
   validates :ends_on, presence: true, comparison: { greater_than_or_equal_to: :starts_on }
+
+  validates :audit_response_days, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 60 }
 
   validate :does_not_start_within_another_claim_window
   validate :does_not_end_within_another_claim_window

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_113800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -110,6 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_113800) do
     t.date "discarded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "audit_response_days", default: 30, null: false
     t.index ["academic_year_id"], name: "index_claim_windows_on_academic_year_id"
     t.index ["discarded_at"], name: "index_claim_windows_on_discarded_at"
   end
@@ -140,6 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_113800) do
     t.datetime "paid_notification_sent_at"
     t.datetime "amendment_notification_sent_at"
     t.datetime "amendment_deadline_notification_sent_at"
+    t.integer "audit_response_days", default: 30, null: false
     t.index ["claim_window_id"], name: "index_claims_on_claim_window_id"
     t.index ["clawback_approved_by_id"], name: "index_claims_on_clawback_approved_by_id"
     t.index ["clawback_requested_by_id"], name: "index_claims_on_clawback_requested_by_id"
@@ -532,6 +534,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_113800) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "downloaded_at"
+    t.integer "audit_response_days", default: 30, null: false
     t.index ["provider_id"], name: "index_provider_samplings_on_provider_id"
     t.index ["sampling_id"], name: "index_provider_samplings_on_sampling_id"
   end
