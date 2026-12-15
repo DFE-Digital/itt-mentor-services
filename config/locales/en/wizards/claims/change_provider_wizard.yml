@@ -15,7 +15,7 @@ en:
           new_provider: New accredited provider
           audit_warning: >-
             %{provider_name} will be emailed and asked to audit this claim.
-            The claim will be set to audit requested and the provider will have 30 days to respond.
+            The claim will be set to audit requested and the provider will have %{audit_response_days} days to respond.
           submit: Change accredited provider
           mentor_changes: Changes to mentors
           mentor_changes_description: Mentors can only claim up to their maximum training hours with each accredited provider.

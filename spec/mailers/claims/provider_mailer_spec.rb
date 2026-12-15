@@ -114,6 +114,23 @@ RSpec.describe Claims::ProviderMailer, type: :mailer do
     end
   end
 
+  describe "when the provider sampling has a custom number of audit response days" do
+    subject(:email) { described_class.sampling_checks_required(provider_sampling, provider_user) }
+
+    let(:provider_sampling) { create(:provider_sampling, provider:, audit_response_days: 18) }
+
+    before { Timecop.freeze(Time.zone.parse("20/01/2025 00:00")) }
+
+    after { Timecop.return }
+
+    it "uses the stored days for the completion date and the school response period" do
+      body = email.body.to_s
+
+      expect(body).to include("You must audit claims by 07 February 2025")
+      expect(body).to include("Schools will then have 18 days to respond")
+    end
+  end
+
   describe "#resend_sampling_checks_required" do
     subject(:resend_sampling_checks_required_email) { described_class.resend_sampling_checks_required(provider_sampling, provider_user) }
 

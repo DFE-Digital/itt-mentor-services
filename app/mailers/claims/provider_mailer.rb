@@ -9,6 +9,7 @@ class Claims::ProviderMailer < Claims::ApplicationMailer
                    ".body",
                    provider_name: @provider_sampling.provider_name,
                    number_of_claims:,
+                   audit_response_days: provider_sampling.audit_response_days,
                    support_email:, completion_date:, service_url: claims_root_url(utm_source: "email", utm_medium: "notification", utm_campaign: "provider")
                  )
   end
@@ -37,7 +38,7 @@ class Claims::ProviderMailer < Claims::ApplicationMailer
   end
 
   def completion_date
-    date = provider_sampling.created_at.to_date + 30.days
+    date = provider_sampling.created_at.to_date + provider_sampling.audit_response_days.days
     date = date.next_weekday if date.on_weekend?
     date.strftime("%d %B %Y")
   end
