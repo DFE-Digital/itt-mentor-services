@@ -391,6 +391,22 @@ en:
           Kind regards,
 
           %{service_name} team
+      audit_response_period_changed_notification:
+        subject: The time to respond to an audit has changed
+        body: |
+          Dear %{user_name},
+
+          The time schools and accredited providers have to respond to an audit of initial teacher training (ITT) general mentor funding claims has changed for the %{academic_year_name} claim window (%{window_dates}).
+
+          Audits raised for claims in this window will now give schools and providers %{audit_response_days} days to respond. This was previously %{previous_audit_response_days} days.
+
+          If a claim has already been audited, the deadline for that audit has not changed.
+
+          If you have any questions, contact the team at [%{support_email}](mailto:%{support_email}).
+
+          Kind regards,
+
+          %{service_name} team
       claim_amendment_evidence_deadline_passed_notification:
         subject: Update on your amended ITT mentor funding claim
         body: |

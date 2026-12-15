@@ -776,6 +776,26 @@ RSpec.describe Claims::UserMailer, type: :mailer do
     end
   end
 
+  describe "#audit_response_period_changed_notification" do
+    subject(:period_email) { described_class.audit_response_period_changed_notification(user, claim_window, 30) }
+
+    let(:user) { build(:claims_user, first_name: "Joe") }
+    let(:academic_year) { create(:academic_year, starts_on: Date.new(2025, 9, 1), ends_on: Date.new(2026, 8, 31), name: "2025 to 2026") }
+    let(:claim_window) do
+      create(:claim_window, academic_year:, starts_on: Date.new(2026, 4, 27), ends_on: Date.new(2026, 7, 17), audit_response_days: 18)
+    end
+
+    it "tells the user the new audit response period" do
+      expect(period_email.to).to contain_exactly(user.email)
+      expect(period_email.subject).to eq("The time to respond to an audit has changed")
+      expect(period_email.body.to_s.squish).to include(
+        "for the 2025 to 2026 claim window (27 April 2026 to 17 July 2026)",
+        "will now give schools and providers 18 days to respond. This was previously 30 days.",
+        "If a claim has already been audited, the deadline for that audit has not changed.",
+      )
+    end
+  end
+
   describe "#claim_amendment_evidence_deadline_passed_notification" do
     subject(:deadline_email) { described_class.claim_amendment_evidence_deadline_passed_notification(user, claim) }
 
