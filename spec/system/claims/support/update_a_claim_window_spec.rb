@@ -45,6 +45,24 @@ RSpec.describe "Update a claim window", freeze: "17 July 2024", service: :claims
     then_i_see_the_claim_window_created_successfully_with(start_date: "15 August 2024", end_date: "31 August 2024")
   end
 
+  scenario "Support user changes the audit response period of a claim window" do
+    given_there_is_a_claim_window(starts_on: "1 August 2024", ends_on: "15 August 2024")
+
+    when_i_visit_the_claim_windows_page
+    and_i_click_on("1 August 2024 to 15 August 2024")
+    then_i_see("Audit response period30 days")
+
+    when_i_click_on("Change Audit response period")
+    and_i_fill_in("Audit response period", with: "18")
+    and_i_click_on("Continue")
+    then_i_see("Audit response period18 days")
+
+    when_i_click_on("Save claim window")
+    then_i_see("Claim window updated")
+    and_i_see("Audit response period18 days")
+    expect(Claims::ClaimWindow.find_by(starts_on: "1 August 2024").audit_response_days).to eq(18)
+  end
+
   private
 
   def given_i_sign_in
@@ -67,6 +85,10 @@ RSpec.describe "Update a claim window", freeze: "17 July 2024", service: :claims
   alias_method :and_i_see, :then_i_see
 
   alias_method :and_i_click_on, :click_on
+
+  def and_i_fill_in(label, with:)
+    fill_in label, with:
+  end
   alias_method :when_i_click_on, :click_on
 
   def then_i_see_the_form_to_update_a_claim_window

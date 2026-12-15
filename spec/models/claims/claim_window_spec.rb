@@ -35,7 +35,7 @@ RSpec.describe Claims::ClaimWindow, type: :model do
     it { is_expected.to validate_presence_of(:ends_on) }
 
     it do
-      expect(subject).to validate_numericality_of(:audit_response_days)
+      expect(claim_window).to validate_numericality_of(:audit_response_days)
         .only_integer
         .is_greater_than_or_equal_to(1)
         .is_less_than_or_equal_to(60)

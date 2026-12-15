@@ -195,6 +195,11 @@ en:
               blank: Enter a window closing date
               overlap: Select a date that is not within an existing claim window
               greater_than_or_equal_to: Enter a window closing date that is after the opening date
+            audit_response_days:
+              not_a_number: Enter the number of days for an audit response
+              not_an_integer: Audit response period must be a whole number of days
+              greater_than_or_equal_to: Audit response period must be at least 1 day
+              less_than_or_equal_to: Audit response period must be 60 days or fewer
         user_invite_form:
           attributes:
             email:
