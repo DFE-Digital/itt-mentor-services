@@ -47,6 +47,9 @@ RSpec.describe "Update a claim window", freeze: "17 July 2024", service: :claims
 
   scenario "Support user changes the audit response period of a claim window" do
     given_there_is_a_claim_window(starts_on: "1 August 2024", ends_on: "15 August 2024")
+    claim_window = Claims::ClaimWindow.find_by(starts_on: "1 August 2024")
+    claim = create(:claim, :paid, claim_window:)
+    create(:claims_user, schools: [claim.school])
 
     when_i_visit_the_claim_windows_page
     and_i_click_on("1 August 2024 to 15 August 2024")
@@ -57,7 +60,7 @@ RSpec.describe "Update a claim window", freeze: "17 July 2024", service: :claims
     and_i_click_on("Continue")
     then_i_see("Audit response period18 days")
 
-    when_i_click_on("Save claim window")
+    expect { click_on "Save claim window" }.to have_enqueued_job(NotifyRateLimiterJob)
     then_i_see("Claim window updated")
     and_i_see("Audit response period18 days")
     expect(Claims::ClaimWindow.find_by(starts_on: "1 August 2024").audit_response_days).to eq(18)
