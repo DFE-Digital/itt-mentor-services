@@ -107,6 +107,7 @@ shared:
     - paid_notification_sent_at
     - amendment_notification_sent_at
     - amendment_deadline_notification_sent_at
+    - audit_response_days
   :provider_samplings:
     - id
     - sampling_id
@@ -114,6 +115,7 @@ shared:
     - created_at
     - updated_at
     - downloaded_at
+    - audit_response_days
   :provider_sampling_claims:
     - id
     - claim_id
@@ -240,6 +242,7 @@ shared:
     - created_at
     - updated_at
     - discarded_at
+    - audit_response_days
   :deleted_entities:
     - id
     - entity_id
