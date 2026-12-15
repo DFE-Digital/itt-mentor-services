@@ -53,7 +53,7 @@ class Claims::Support::ClaimWindowsController < Claims::Support::ApplicationCont
   private
 
   def claim_window_form_params
-    params.fetch(:claims_claim_window_form, {}).permit(:starts_on, :ends_on, :academic_year_id)
+    params.fetch(:claims_claim_window_form, {}).permit(:starts_on, :ends_on, :academic_year_id, :audit_response_days)
   end
 
   def set_claim_window

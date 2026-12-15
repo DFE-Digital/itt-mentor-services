@@ -10,6 +10,17 @@ describe Claims::ClaimWindowForm, type: :model do
     it { is_expected.to validate_presence_of(:ends_on) }
     it { is_expected.to validate_presence_of(:academic_year_id) }
 
+    it do
+      expect(claim_window_form).to validate_numericality_of(:audit_response_days)
+        .only_integer
+        .is_greater_than_or_equal_to(1)
+        .is_less_than_or_equal_to(60)
+    end
+
+    it "defaults the audit response days to 30" do
+      expect(claim_window_form.audit_response_days).to eq(30)
+    end
+
     it "validates that end date is always after the start date" do
       claim_window_form.starts_on = Date.parse("17 July 2023")
       claim_window_form.ends_on = Date.parse("18 July 2023")

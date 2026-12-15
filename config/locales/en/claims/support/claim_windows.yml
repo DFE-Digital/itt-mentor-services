@@ -10,16 +10,24 @@ en:
           past: Past
         show:
           page_caption: Claim window
+          days:
+            one: "%{count} day"
+            other: "%{count} days"
           remove: Remove claim window
         new:
           page_caption: Add claim window
           page_title: Window details
+          days: days
+          audit_response_days_hint: The number of days schools and providers have to respond to an audit raised in this window.
           submit: Continue
           cancel: Cancel
         new_check:
           page_title: Check your answers - Add claim window
           page_caption: Add claim window
           page_heading: Check your answers
+          days:
+            one: "%{count} day"
+            other: "%{count} days"
           submit: Save claim window
           cancel: Cancel
         create:
@@ -27,12 +35,17 @@ en:
         edit:
           page_caption: Change claim window
           page_title: Changing %{window}
+          days: days
+          audit_response_days_hint: The number of days schools and providers have to respond to an audit raised in this window. Audits that have already started keep their current deadline.
           submit: Continue
           cancel: Cancel
         edit_check:
           page_title: Check your answers - Change claim window
           page_caption: Change claim window
           page_heading: Check your answers
+          days:
+            one: "%{count} day"
+            other: "%{count} days"
           warning: Setting the current claim window to a date in the past will close the window and prevent users from making any claims.
           submit: Save claim window
           cancel: Cancel
