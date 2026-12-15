@@ -175,7 +175,7 @@ Outside production, support users can reset data for testing. The [database cont
 
 ## Amendments, failure and reprocessing
 
-Provider rejection records mentor-level assurance details and an amendment notification time. The [claim](../../app/models/claims/claim.rb) computes a 30-day amendment deadline and moves weekend deadlines to the next weekday. Support escalation checks that the deadline has passed. [Changing provider](../../app/services/claims/claim/change_provider.rb) recalculates claimable hours, can remove zero-hour training rows, resets assurance data and reissues sampling for audit states.
+Provider rejection records mentor-level assurance details and an amendment notification time. The [claim](../../app/models/claims/claim.rb) computes the amendment deadline from the number of days stored on the claim (`audit_response_days`, copied from the claim window when the provider rejects the claim) and moves weekend deadlines to the next weekday. The provider's completion date uses the days stored on the provider sampling in the same way, so later changes to a claim window never move deadlines of audits that have already started. Support escalation checks that the deadline has passed. [Changing provider](../../app/services/claims/claim/change_provider.rb) recalculates claimable hours, can remove zero-hour training rows, resets assurance data and reissues sampling for audit states.
 
 Before retrying a file or job, compare the activity record, attached file, current claim status, job results and notifications already sent. Do not assume whole-file atomicity or exactly-once processing. Do not directly edit status in a console to bypass validation.
 
