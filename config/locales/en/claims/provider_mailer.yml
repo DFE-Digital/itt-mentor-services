@@ -39,7 +39,7 @@ en:
 
           ## After you complete the audit
 
-          If you have amended any claims, schools will receive a notification of this change. Schools will then have 30 days to respond to the audit.
+          If you have amended any claims, schools will receive a notification of this change. Schools will then have %{audit_response_days} days to respond to the audit.
 
           Make sure you speak to the school about any amended claims before you submit them on the service. This will avoid any confusion about their eligibility for funding.
 
