@@ -48,6 +48,7 @@ RSpec.describe Claim::CardComponent, type: :component do
 
   context "when the claim has been rejected by the provider" do
     let(:status) { :sampling_provider_not_approved }
+    let(:current_user) { create(:claims_support_user) }
     let(:clawback_requested_by) { nil }
     let(:clawback_approved_by) { nil }
 

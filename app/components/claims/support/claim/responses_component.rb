@@ -7,6 +7,14 @@ class Claims::Support::Claim::ResponsesComponent < ApplicationComponent
     @claim = claim
   end
 
+  def show_evidence_deadline?
+    claim.amendment_notification_sent_at.present?
+  end
+
+  def evidence_deadline_passed?
+    claim.amendment_evidence_deadline < Date.current
+  end
+
   def provider_response_exists?
     mentor_trainings.not_assured.pluck(:reason_not_assured).present?
   end

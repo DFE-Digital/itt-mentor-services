@@ -171,6 +171,24 @@ RSpec.describe Claims::Support::Claim::ResponsesComponent, type: :component do
       end
     end
 
+    context "when the claim is in clawback and the school was notified of the evidence deadline" do
+      let(:claim) do
+        build(
+          :claim,
+          :audit_requested,
+          status: :clawback_in_progress,
+          amendment_notification_sent_at: Time.zone.local(2026, 10, 5, 9),
+        )
+      end
+
+      around { |example| Timecop.freeze(Time.zone.local(2026, 11, 10, 9)) { example.run } }
+
+      it "still renders the evidence deadline" do
+        expect(page).to have_element(:h3, text: "Evidence deadline", class: "govuk-heading-s")
+        expect(page).to have_element(:p, text: "4 November 2026", class: "govuk-body")
+      end
+    end
+
     context "when the claim status is sampling_not_approved" do
       let(:mentor_1) { build(:claims_mentor, first_name: "Joe", last_name: "Bloggs") }
       let(:mentor_training_1) do
