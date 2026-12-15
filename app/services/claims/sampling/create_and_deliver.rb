@@ -14,7 +14,7 @@ class Claims::Sampling::CreateAndDeliver < ApplicationService
           Claims::Claim::Sampling::InProgress.call(claim:, sampling_reason: sampling_reason(claim))
         end
 
-        provider_sampling = Claims::ProviderSampling.create!(provider:, claims: provider_claims, sampling:)
+        provider_sampling = Claims::ProviderSampling.create!(provider:, claims: provider_claims, sampling:, audit_response_days: audit_response_days(provider_claims))
 
         transaction.after_commit do
           provider_sampling.provider_users.each do |provider_user|
@@ -31,6 +31,10 @@ class Claims::Sampling::CreateAndDeliver < ApplicationService
 
   def sampling
     @sampling ||= Claims::Sampling.new
+  end
+
+  def audit_response_days(provider_claims)
+    provider_claims.map { |claim| claim.claim_window.audit_response_days }.min
   end
 
   def sampling_reason(claim)

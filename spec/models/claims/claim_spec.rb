@@ -234,6 +234,22 @@ RSpec.describe Claims::Claim, type: :model do
       expect(claim.amendment_evidence_deadline).to eq(Date.new(2026, 11, 2))
     end
 
+    it "uses the days stored when the school was notified, not the window's current days" do
+      claim_window = build(:claim_window, audit_response_days: 10)
+      claim = build(:claim, claim_window:, audit_response_days: 18, amendment_notification_sent_at: Time.zone.local(2026, 10, 5, 9))
+
+      expect(claim.amendment_evidence_deadline).to eq(Date.new(2026, 10, 23))
+    end
+
+    it "uses the claim window's days when the school has not been notified" do
+      claim_window = build(:claim_window, audit_response_days: 18)
+      claim = build(:claim, claim_window:, amendment_notification_sent_at: nil)
+
+      Timecop.freeze(Time.zone.local(2026, 10, 5, 9)) do
+        expect(claim.amendment_evidence_deadline).to eq(Date.new(2026, 10, 23))
+      end
+    end
+
     it "falls back to the current date when the school has not been notified" do
       claim = build(:claim, amendment_notification_sent_at: nil)
 

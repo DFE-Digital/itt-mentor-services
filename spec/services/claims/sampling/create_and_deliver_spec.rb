@@ -20,6 +20,14 @@ describe Claims::Sampling::CreateAndDeliver do
         .and enqueue_mail(Claims::ProviderMailer, :sampling_checks_required).with(an_instance_of(Claims::ProviderSampling), provider_user)
       end
 
+      it "stores the claim window's audit response days on the provider sampling" do
+        claim.claim_window.update!(audit_response_days: 18)
+
+        create_and_deliver
+
+        expect(Claims::ProviderSampling.last.audit_response_days).to eq(18)
+      end
+
       it "does not attach a CSV file to the provider sampling" do
         create_and_deliver
 
