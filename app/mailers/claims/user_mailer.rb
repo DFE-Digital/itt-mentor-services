@@ -227,6 +227,19 @@ class Claims::UserMailer < Claims::ApplicationMailer
                          service_name:)
   end
 
+  def audit_response_period_changed_notification(user, window, previous_days)
+    notify_email to: user.email,
+                 subject: t(".subject"),
+                 body: t(".body",
+                         user_name: user.first_name,
+                         academic_year_name: window.academic_year_name,
+                         window_dates: "#{l(window.starts_on, format: :long)} to #{l(window.ends_on, format: :long)}",
+                         audit_response_days: window.audit_response_days,
+                         previous_audit_response_days: previous_days,
+                         support_email:,
+                         service_name:)
+  end
+
   def your_school_is_eligible_to_claim(user, school)
     notify_email to: user.email,
                  subject: t(".subject"),
