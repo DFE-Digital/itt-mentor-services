@@ -129,8 +129,14 @@ class Claims::Claim < ApplicationRecord
   end
 
   def amendment_evidence_deadline
-    date = (amendment_notification_sent_at || Time.current).to_date + 30.days
+    date = (amendment_notification_sent_at || Time.current).to_date + audit_response_days_for_deadline.days
     date.on_weekend? ? date.next_weekday : date
+  end
+
+  def audit_response_days_for_deadline
+    return audit_response_days if amendment_notification_sent_at.present?
+
+    claim_window&.audit_response_days || audit_response_days
   end
 
   def amendment_deadline_passed?

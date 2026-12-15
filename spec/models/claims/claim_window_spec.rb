@@ -34,6 +34,13 @@ RSpec.describe Claims::ClaimWindow, type: :model do
     it { is_expected.to validate_presence_of(:starts_on) }
     it { is_expected.to validate_presence_of(:ends_on) }
 
+    it do
+      expect(subject).to validate_numericality_of(:audit_response_days)
+        .only_integer
+        .is_greater_than_or_equal_to(1)
+        .is_less_than_or_equal_to(60)
+    end
+
     it "validates that end date is always after the start date" do
       claim_window.starts_on = Date.parse("17 July 2024")
       claim_window.ends_on = Date.parse("18 July 2024")

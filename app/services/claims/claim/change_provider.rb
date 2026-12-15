@@ -16,7 +16,7 @@ class Claims::Claim::ChangeProvider < ApplicationService
       next unless requires_audit
 
       reset_audit
-      provider_sampling = Claims::ProviderSampling.create!(provider:, claims: [claim], sampling:)
+      provider_sampling = Claims::ProviderSampling.create!(provider:, claims: [claim], sampling:, audit_response_days: claim.claim_window.audit_response_days)
 
       transaction.after_commit do
         provider_sampling.provider_users.each do |provider_user|
