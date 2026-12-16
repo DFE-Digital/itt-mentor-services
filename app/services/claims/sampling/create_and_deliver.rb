@@ -8,13 +8,20 @@ class Claims::Sampling::CreateAndDeliver < ApplicationService
   attr_reader :current_user, :claims, :csv_data
 
   def call
-    claims.includes(:provider, :mentor_trainings, school: :region).group_by(&:provider).each do |provider, provider_claims|
+    claims.includes(:provider, :claim_window, :mentor_trainings, school: :region)
+      .group_by { |claim| [claim.provider, claim.claim_window.audit_response_days] }
+      .each do |(provider, audit_response_days), provider_claims|
       ActiveRecord::Base.transaction do |transaction|
         provider_claims.each do |claim|
           Claims::Claim::Sampling::InProgress.call(claim:, sampling_reason: sampling_reason(claim))
         end
 
-        provider_sampling = Claims::ProviderSampling.create!(provider:, claims: provider_claims, sampling:, audit_response_days: audit_response_days(provider_claims))
+        provider_sampling = Claims::ProviderSampling.create!(
+          provider:,
+          claims: provider_claims,
+          sampling:,
+          audit_response_days:,
+        )
 
         transaction.after_commit do
           provider_sampling.provider_users.each do |provider_user|
@@ -31,10 +38,6 @@ class Claims::Sampling::CreateAndDeliver < ApplicationService
 
   def sampling
     @sampling ||= Claims::Sampling.new
-  end
-
-  def audit_response_days(provider_claims)
-    provider_claims.map { |claim| claim.claim_window.audit_response_days }.min
   end
 
   def sampling_reason(claim)

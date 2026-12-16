@@ -34,5 +34,23 @@ describe Claims::Sampling::CreateAndDeliver do
         expect(Claims::ProviderSampling.last.csv_file).not_to be_attached
       end
     end
+
+    context "when claims for the same provider have different response periods" do
+      let(:other_claim_window) { create(:claim_window, :upcoming, audit_response_days: 60) }
+      let(:other_claim) { create(:claim, :paid, provider: claim.provider, claim_window: other_claim_window) }
+      let(:claims) { Claims::Claim.where(id: [claim.id, other_claim.id]) }
+      let(:csv_data) { claims.map { |sampled_claim| { id: sampled_claim.id, sampling_reason: "ABCD" } } }
+
+      it "creates a separate provider sampling for each response period" do
+        claim.claim_window.update!(audit_response_days: 18)
+
+        create_and_deliver
+
+        samplings = Claims::ProviderSampling.where(provider: claim.provider).order(:audit_response_days)
+        expect(samplings.pluck(:audit_response_days)).to eq([18, 60])
+        expect(samplings.map { |provider_sampling| provider_sampling.claims.pluck(:id) }.flatten)
+          .to contain_exactly(claim.id, other_claim.id)
+      end
+    end
   end
 end

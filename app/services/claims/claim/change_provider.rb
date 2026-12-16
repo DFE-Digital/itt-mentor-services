@@ -16,7 +16,12 @@ class Claims::Claim::ChangeProvider < ApplicationService
       next unless requires_audit
 
       reset_audit
-      provider_sampling = Claims::ProviderSampling.create!(provider:, claims: [claim], sampling:, audit_response_days: claim.claim_window.audit_response_days)
+      provider_sampling = Claims::ProviderSampling.create!(
+        provider:,
+        claims: [claim],
+        sampling:,
+        audit_response_days: claim.audit_response_days,
+      )
 
       transaction.after_commit do
         provider_sampling.provider_users.each do |provider_user|
@@ -44,7 +49,11 @@ class Claims::Claim::ChangeProvider < ApplicationService
     claim.mentor_trainings.each do |mentor_training|
       mentor_training.update!(not_assured: false, reason_not_assured: nil, hours_clawed_back: nil)
     end
-    claim.update!(status: :sampling_in_progress, amendment_notification_sent_at: nil)
+    claim.update!(
+      status: :sampling_in_progress,
+      amendment_notification_sent_at: nil,
+      audit_response_days: claim.claim_window.audit_response_days,
+    )
   end
 
   def sampling

@@ -104,6 +104,16 @@ describe Claims::Claim::ChangeProvider do
       end
     end
 
+    it "captures the claim window response period when it starts a new audit" do
+      claim.claim_window.update!(audit_response_days: 18)
+
+      call
+
+      provider_sampling = Claims::ProviderSampling.find_by!(provider: new_provider)
+      expect(claim.reload.audit_response_days).to eq(18)
+      expect(provider_sampling.audit_response_days).to eq(18)
+    end
+
     it "emails the users of the new provider" do
       expect { call }.to have_enqueued_mail(Claims::ProviderMailer, :sampling_checks_required)
         .with(an_instance_of(Claims::ProviderSampling), new_provider_user).once

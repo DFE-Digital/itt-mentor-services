@@ -35,7 +35,11 @@ class Claims::Support::ClaimWindowsController < Claims::Support::ApplicationCont
   def update
     previous_days = @claim_window.audit_response_days
     claim_window_form.save!
-    Claims::ClaimWindow::NotifyAuditResponseDaysChanged.call(claim_window: @claim_window.reload, previous_days:)
+    Claims::ClaimWindow::NotifyAuditResponseDaysChanged.call(
+      claim_window: @claim_window.reload,
+      previous_days:,
+      new_days: @claim_window.audit_response_days,
+    )
 
     redirect_to claims_support_claim_window_path(@claim_window), flash: {
       heading: t(".success"),

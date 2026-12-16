@@ -18,5 +18,13 @@ describe Claims::Claim::Sampling::InProgress do
         .from(nil)
         .to("ABCD")
     end
+
+    it "stores the claim window's audit response days on the claim" do
+      claim.claim_window.update!(audit_response_days: 18)
+
+      call
+
+      expect(claim.reload.audit_response_days).to eq(18)
+    end
   end
 end

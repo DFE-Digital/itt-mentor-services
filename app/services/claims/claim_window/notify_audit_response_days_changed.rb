@@ -8,25 +8,26 @@ class Claims::ClaimWindow::NotifyAuditResponseDaysChanged < ApplicationService
     paid
   ].freeze
 
-  def initialize(claim_window:, previous_days:)
+  def initialize(claim_window:, previous_days:, new_days:)
     @claim_window = claim_window
     @previous_days = previous_days
+    @new_days = new_days
   end
 
   def call
-    return if claim_window.audit_response_days == previous_days
+    return if new_days == previous_days
 
     NotifyRateLimiter.call(
       collection: users,
       mailer: "Claims::UserMailer",
       mailer_method: :audit_response_period_changed_notification,
-      mailer_args: [claim_window, previous_days],
+      mailer_args: [claim_window, previous_days, new_days],
     )
   end
 
   private
 
-  attr_reader :claim_window, :previous_days
+  attr_reader :claim_window, :previous_days, :new_days
 
   def users
     claims_users.where(id: school_user_ids).or(claims_users.where(id: provider_user_ids))
