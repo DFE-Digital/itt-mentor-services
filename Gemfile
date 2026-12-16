@@ -62,7 +62,7 @@ gem "good_job", "~> 4.24"
 # Store user sessions in the database
 gem "activerecord-session_store"
 
-gem "govuk-components", "~> 6.5.0"
+gem "govuk-components", "~> 6.6.0"
 gem "govuk_design_system_formbuilder", "~> 6.6.0"
 
 # DfE Sign-in
