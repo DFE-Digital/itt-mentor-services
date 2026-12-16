@@ -250,6 +250,14 @@ RSpec.describe Claims::Claim, type: :model do
       end
     end
 
+    it "uses the claim's stored days when it has no claim window" do
+      claim = build(:claim, claim_window: nil, audit_response_days: 18, amendment_notification_sent_at: nil)
+
+      Timecop.freeze(Time.zone.local(2026, 10, 5, 9)) do
+        expect(claim.amendment_evidence_deadline).to eq(Date.new(2026, 10, 23))
+      end
+    end
+
     it "falls back to the current date when the school has not been notified" do
       claim = build(:claim, amendment_notification_sent_at: nil)
 
