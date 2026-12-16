@@ -26,6 +26,15 @@ describe Claims::Claim::Sampling::ProviderNotApproved do
         end
       end
 
+      it "keeps the response period captured when sampling started" do
+        claim.update!(audit_response_days: 18)
+        claim.claim_window.update!(audit_response_days: 10)
+
+        call
+
+        expect(claim.reload.audit_response_days).to eq(18)
+      end
+
       it "dispatches an email to the school users" do
         expect { call }.to have_enqueued_job(
           NotifyRateLimiterJob,

@@ -777,12 +777,12 @@ RSpec.describe Claims::UserMailer, type: :mailer do
   end
 
   describe "#audit_response_period_changed_notification" do
-    subject(:period_email) { described_class.audit_response_period_changed_notification(user, claim_window, 30) }
+    subject(:period_email) { described_class.audit_response_period_changed_notification(user, claim_window, 30, 18) }
 
     let(:user) { build(:claims_user, first_name: "Joe") }
     let(:academic_year) { create(:academic_year, starts_on: Date.new(2025, 9, 1), ends_on: Date.new(2026, 8, 31), name: "2025 to 2026") }
     let(:claim_window) do
-      create(:claim_window, academic_year:, starts_on: Date.new(2026, 4, 27), ends_on: Date.new(2026, 7, 17), audit_response_days: 18)
+      create(:claim_window, academic_year:, starts_on: Date.new(2026, 4, 27), ends_on: Date.new(2026, 7, 17), audit_response_days: 10)
     end
 
     it "tells the user the new audit response period" do

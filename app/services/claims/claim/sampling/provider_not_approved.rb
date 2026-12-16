@@ -21,7 +21,6 @@ class Claims::Claim::Sampling::ProviderNotApproved < ApplicationService
       claim.update!(
         status: :sampling_provider_not_approved,
         amendment_notification_sent_at: Time.current,
-        audit_response_days: claim.claim_window.audit_response_days,
       )
       notify_school
     end
