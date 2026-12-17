@@ -1,0 +1,17 @@
+en:
+  claims:
+    support:
+      maintenance_banners:
+        edit:
+          page_title: Maintenance banner
+          description: The banner appears on every page of the claims service, including before sign in. The blue strip always says Important. You can edit the heading and body text below it. Turning the banner off keeps this text so you can turn it on again later.
+          enabled: Show the maintenance banner?
+          "on": "On"
+          "off": "Off"
+          title: Banner heading
+          body: Banner body
+          body_hint: Enter plain text. Use blank lines to separate paragraphs. HTML is not supported.
+          save: Save maintenance banner
+          cancel: Cancel
+        update:
+          success: Maintenance banner updated

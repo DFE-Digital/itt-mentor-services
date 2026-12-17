@@ -62,6 +62,8 @@
 
     <main class="govuk-main-wrapper" id="main-content" role="main">
       <div class="govuk-width-container">
+        <%= render Claims::MaintenanceBannerComponent.new if claims_service? %>
+
         <% unless flash.empty? %>
           <%= render "layouts/notification_banner" %>
         <% end %>
