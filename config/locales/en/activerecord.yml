@@ -68,6 +68,9 @@ en:
         starts_on: Window opens
         ends_on: Window closes
         audit_response_days: Audit response period
+      claims/maintenance_banner:
+        title: Banner heading
+        body: Banner body
       placements/hosting_interest:
         appetite:
           not_open: Not open
@@ -76,6 +79,12 @@ en:
 
     errors:
       models:
+        claims/maintenance_banner:
+          attributes:
+            title:
+              blank: Enter a banner heading
+            body:
+              blank: Enter banner body text
         mentor:
           attributes:
             trn:

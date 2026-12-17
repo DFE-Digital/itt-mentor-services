@@ -73,6 +73,7 @@ Prerequisites: support access, confirmed environment and authorisation for any r
 | --- | --- |
 | School/provider/user onboarding | Support routes under [claims routes](../../config/routes/claims.rb); use the corresponding [wizards](../../app/wizards/claims/) and validate supplied eligibility data |
 | Claim window changes | Support claim-window routes; [model](../../app/models/claims/claim_window.rb) validates date overlaps and hides discarded windows |
+| Maintenance banner | In support **Settings → Manage maintenance banner**, enter a heading and plain-text body, select **On** and save. The blue strip always says **Important**; the editable heading and body appear below it. Select **Off** and save on the same page to hide it without deleting the text. There is one banner per environment, displayed across claims pages (including signed-out pages); this does not take the service offline. |
 | Payments, sampling and clawbacks | [Lifecycle and file contracts](claim-lifecycle.md); verify upload results and async jobs |
 | Reminders and support-created claims | Support UI and action-specific policies; exceptional paid claims have different notification behaviour |
 | School deactivation | [Destructive console procedure](../deactivate-school.md), not ordinary account removal |

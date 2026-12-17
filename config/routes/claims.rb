@@ -296,6 +296,7 @@ scope module: :claims, as: :claims, constraints: {
     end
 
     get :settings, to: "settings#index"
+    resource :maintenance_banner, path: "maintenance-banner", only: %i[edit update]
     get :forecast, to: "forecasts#show"
 
     resources :mailers, only: :index

@@ -1,5 +1,13 @@
 ---
 shared:
+  :maintenance_banners:
+    - id
+    - singleton
+    - enabled
+    - title
+    - body
+    - created_at
+    - updated_at
   :audits:
     - id
     - auditable_id
