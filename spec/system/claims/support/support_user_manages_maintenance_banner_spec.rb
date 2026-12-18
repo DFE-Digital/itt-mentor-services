@@ -41,7 +41,7 @@ RSpec.describe "Support user manages the maintenance banner", service: :claims, 
 
   def when_i_enable_the_banner_without_text
     choose "On"
-    click_on "Save maintenance banner"
+    click_on "Update maintenance banner"
   end
 
   def then_i_see_validation_errors
@@ -53,7 +53,7 @@ RSpec.describe "Support user manages the maintenance banner", service: :claims, 
   def when_i_configure_and_enable_the_banner
     fill_in "Banner heading", with: "Planned maintenance"
     fill_in "Banner body", with: "The service will be unavailable tonight."
-    click_on "Save maintenance banner"
+    click_on "Update maintenance banner"
   end
 
   def then_i_see_the_enabled_banner
@@ -67,7 +67,7 @@ RSpec.describe "Support user manages the maintenance banner", service: :claims, 
   def when_i_change_the_banner_text
     fill_in "Banner heading", with: "Service maintenance"
     fill_in "Banner body", with: "The service will be back tomorrow."
-    click_on "Save maintenance banner"
+    click_on "Update maintenance banner"
   end
 
   def then_i_see_only_the_updated_banner
@@ -80,7 +80,7 @@ RSpec.describe "Support user manages the maintenance banner", service: :claims, 
 
   def when_i_disable_the_banner
     choose "Off"
-    click_on "Save maintenance banner"
+    click_on "Update maintenance banner"
   end
 
   def then_the_banner_is_hidden_and_the_text_is_retained
@@ -93,7 +93,7 @@ RSpec.describe "Support user manages the maintenance banner", service: :claims, 
 
   def when_i_enable_the_banner_again
     choose "On"
-    click_on "Save maintenance banner"
+    click_on "Update maintenance banner"
   end
 
   def when_i_start_a_signed_out_session
