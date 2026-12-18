@@ -1,0 +1,5 @@
+en:
+  components:
+    claims:
+      maintenance_banner_component:
+        important: Important
