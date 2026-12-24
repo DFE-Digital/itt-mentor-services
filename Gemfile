@@ -77,7 +77,7 @@ gem "pagy", "~> 9.4"
 gem "draper"
 
 # Download files safely
-gem "down", "~> 5.6"
+gem "down", "~> 6.1"
 
 # HTTP Request
 gem "httparty"
