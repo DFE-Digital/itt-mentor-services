@@ -168,6 +168,62 @@ describe Claims::Claim::ChangeProvider do
     end
   end
 
+  context "when the claim requires an audit and a mentor has no hours left with the new provider" do
+    let!(:removed_mentor_training) do
+      create(
+        :mentor_training,
+        claim:,
+        provider: old_provider,
+        hours_completed: 10,
+        not_assured: true,
+        reason_not_assured: "Mentor did not attend",
+        hours_clawed_back: 2,
+      )
+    end
+
+    before do
+      other_claim = create(:claim, :submitted, provider: new_provider)
+      create(
+        :mentor_training,
+        claim: other_claim,
+        mentor: removed_mentor_training.mentor,
+        provider: new_provider,
+        hours_completed: 20,
+      )
+
+      # The change provider wizard loads the claim's mentor trainings before calling the service.
+      claim.mentor_trainings.load
+    end
+
+    shared_examples "changing provider and resetting the audit" do
+      it "changes the provider, removes the mentor training with no hours left and resets the audit" do
+        expect { call }.not_to raise_error
+
+        expect(claim.reload.provider).to eq(new_provider)
+        expect(claim.status).to eq("sampling_in_progress")
+        expect(Claims::MentorTraining.exists?(removed_mentor_training.id)).to be(false)
+
+        mentor_training.reload
+        expect(mentor_training.provider).to eq(new_provider)
+        expect(mentor_training.not_assured).to be(false)
+        expect(mentor_training.reason_not_assured).to be_nil
+        expect(mentor_training.hours_clawed_back).to be_nil
+      end
+    end
+
+    context "when the claim is in sampling in progress" do
+      let(:status) { :sampling_in_progress }
+
+      it_behaves_like "changing provider and resetting the audit"
+    end
+
+    context "when the claim is sampling provider not approved" do
+      let(:status) { :sampling_provider_not_approved }
+
+      it_behaves_like "changing provider and resetting the audit"
+    end
+  end
+
   private
 
   def claim_hours_with_new_provider(hours_completed)

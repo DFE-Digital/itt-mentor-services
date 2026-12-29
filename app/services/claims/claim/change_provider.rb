@@ -12,6 +12,9 @@ class Claims::Claim::ChangeProvider < ApplicationService
 
       claim.update!(provider:)
       claim.mentor_trainings.each { |mentor_training| move_mentor_training(mentor_training) }
+      # Destroying a mentor training freezes it but leaves it in the loaded association,
+      # so reload to drop it before the audit is reset.
+      claim.mentor_trainings.reload
 
       next unless requires_audit
 
